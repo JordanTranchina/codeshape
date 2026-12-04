@@ -1,0 +1,53 @@
+name: Auto Release
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compute release tag and package extension
+        id: pkg
+        run: |
+          VERSION=$(node -p "require('./manifest.json').version")
+          SHORT_SHA="${GITHUB_SHA::7}"
+          TAG="v${VERSION}-${SHORT_SHA}"
+          SUBJECT=$(git log -1 --pretty=%s)
+          ZIP_NAME="codeshape-${TAG}.zip"
+
+          zip -r "${ZIP_NAME}" \
+            manifest.json \
+            background.js \
+            content.js \
+            panel.html \
+            panel.css \
+            panel.js \
+            icons/ \
+            LICENSE
+
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "zip=${ZIP_NAME}" >> "$GITHUB_OUTPUT"
+          {
+            echo "title<<EOF"
+            echo "${TAG} — ${SUBJECT}"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ steps.pkg.outputs.tag }}" \
+            "${{ steps.pkg.outputs.zip }}" \
+            --target "${{ github.sha }}" \
+            --title "${{ steps.pkg.outputs.title }}" \
+            --generate-notes
