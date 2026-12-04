@@ -51,4 +51,16 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--blue);outl
 .toast span{flex:1;min-width:120px}
 .tb{height:30px;padding:0 10px;border-radius:6px;border:1px solid #4a5075;background:#1f2233;color:var(--hi);font-size:12px;font-weight:500}
 .tb:hover{border-color:#7c86c4}.tb.ghost{border-color:transparent;background:transparent;color:var(--dim)}.tb.ghost:hover{color:var(--hi)}
+/* Light theme (Settings > Dark mode off) */
+.light{--panel:#ffffff;--line:#e2e4ee;--fg:#1d2033;--soft:#2a2e45;--dim:#5d6380;--mute:#8b90a8;--hi:#10121f;--k:#7c3aed;--n:#c2410c;--x:#be123c;--p:#1d4ed8;--q:#15803d;background:#fff}
+.light .grp,.light .btn,.light .tb{background:#f4f5f9}
+.light .seg[aria-pressed=true]{background:#dfe3f5}
+.light .ln:hover{background:#f3f4fa}.light .ln.hl{background:#eaedfb}
+.light .empty pre,.light .foot{background:#f7f8fb}
+.light .pop{background:#ffffff;border-color:#d8dbe8;box-shadow:0 12px 30px rgba(20,24,60,.15)}
+.light .toast{background:#eef1ff;border-color:#cfd6f5;box-shadow:0 10px 24px rgba(20,24,60,.12)}
+.light .tb{border-color:#c9cee4}.light .tb.ghost{background:transparent;border-color:transparent}
+.light .track{background:#c9cee4}.light .pu{color:#7a7f99}
+.light .btn[aria-pressed=false] svg path{stroke:#b3b8cc}
+.light .btn svg path[stroke="#d7dbee"]{stroke:#5d6380}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}

@@ -6,7 +6,7 @@ const NEG = /^(not|never|no|none|nothing|nobody|neither|nor|without|\w+n['’]t)
 const NUMW = /^(one|two|three|four|five|six|seven|eight|nine|ten|hundred|thousand|million|billion|half)$/i;
 const ABBR = /\b(Dr|Mr|Mrs|Ms|St|Prof|Jr|Sr|vs|etc|e\.g|i\.e)\.$/;
 
-const state = { w: 52, colors: true, pct: 100, follow: true, notify: true, nums: true, guides: true, split: true, text: "", folded: new Set() };
+const state = { w: 52, colors: true, pct: 100, follow: true, notify: true, dark: true, nums: true, guides: true, split: true, text: "", folded: new Set() };
 chrome.storage.local.get("prefs").then((r) => { Object.assign(state, r.prefs || {}); render(); apply(); });
 const save = () => { const { text, folded, ...prefs } = state; chrome.storage.local.set({ prefs }); };
 
@@ -89,7 +89,8 @@ function apply() {
   $("smaller").disabled = state.pct <= 70; $("larger").disabled = state.pct >= 200;
   $("follow").setAttribute("aria-checked", String(state.follow));
   $("followLabel").textContent = state.follow ? "Follows your selection" : "Paused: keeps this text";
-  $("optNums").checked = state.nums; $("optGuides").checked = state.guides; $("optSplit").checked = state.split; $("optNotify").checked = state.notify;
+  $("optNums").checked = state.nums; $("optGuides").checked = state.guides; $("optSplit").checked = state.split; $("optNotify").checked = state.notify; $("optDark").checked = state.dark;
+  $("side").classList.toggle("light", !state.dark);
   document.querySelectorAll(".no").forEach((e) => (e.style.display = state.nums ? "" : "none"));
   save();
 }
@@ -115,8 +116,16 @@ function showText(text, fromNewSelection) {
 }
 let tabId = null;
 const key = () => "sel:" + tabId;
+async function readLiveSelection(id) {
+  try {
+    const [res] = await chrome.scripting.executeScript({ target: { tabId: id }, func: () => String(getSelection() || "").trim() });
+    return res && res.result;
+  } catch (e) { return ""; } // chrome:// pages and the Web Store block scripts
+}
 async function loadTab(id) {
   tabId = id;
+  const live = await readLiveSelection(id);
+  if (live) { chrome.storage.session.set({ [key()]: live }); showText(live, false); return; }
   const got = await chrome.storage.session.get(key());
   showText(got[key()], false);
 }
@@ -151,6 +160,7 @@ document.addEventListener("click", (e) => { if (!e.target.closest(".pop")) close
 $("side").addEventListener("keydown", (e) => { if (e.key === "Escape") closePops(); });
 $("optNums").onchange = (e) => { state.nums = e.target.checked; render(); apply(); };
 $("optGuides").onchange = (e) => { state.guides = e.target.checked; apply(); };
+$("optDark").onchange = (e) => { state.dark = e.target.checked; apply(); };
 $("optNotify").onchange = (e) => { state.notify = e.target.checked; apply(); };
 $("optSplit").onchange = (e) => { state.split = e.target.checked; render(); apply(); };
 

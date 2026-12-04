@@ -1,16 +1,43 @@
 {
   "manifest_version": 3,
   "name": "codeshape",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Read selected text like formatted code: one idea per line, indented clauses, colored key words.",
-  "action": { "default_title": "Open codeshape" },
-  "side_panel": { "default_path": "panel.html" },
-  "background": { "service_worker": "background.js" },
-  "permissions": ["sidePanel", "storage"],
+  "action": {
+    "default_title": "Open codeshape"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "sidePanel",
+    "storage",
+    "scripting",
+    "tabs"
+  ],
   "content_scripts": [
-    { "matches": ["<all_urls>"], "js": ["content.js"], "run_at": "document_idle", "all_frames": false }
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
   ],
   "commands": {
-    "_execute_action": { "suggested_key": { "default": "Alt+Shift+C" } }
-  }
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+C"
+      }
+    }
+  },
+  "host_permissions": [
+    "<all_urls>"
+  ]
 }

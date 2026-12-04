@@ -7,3 +7,14 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
   chrome.storage.session.set({ ["sel:" + sender.tab.id]: msg.text });
 });
 chrome.tabs.onRemoved.addListener((tabId) => chrome.storage.session.remove("sel:" + tabId));
+
+// Chrome adds content scripts only to pages loaded after install or reload.
+// Add the script to tabs that are already open, so they work without a refresh.
+async function injectIntoOpenTabs() {
+  const tabs = await chrome.tabs.query({ url: ["http://*/*", "https://*/*", "file://*/*"] });
+  for (const tab of tabs) {
+    chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["content.js"] }).catch(() => {});
+  }
+}
+chrome.runtime.onInstalled.addListener(injectIntoOpenTabs);
+chrome.runtime.onStartup.addListener(injectIntoOpenTabs);

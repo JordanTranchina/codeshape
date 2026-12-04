@@ -86,6 +86,18 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--blue);outl
 .toast span{flex:1;min-width:120px}
 .tb{height:30px;padding:0 10px;border-radius:6px;border:1px solid #4a5075;background:#1f2233;color:var(--hi);font-size:12px;font-weight:500}
 .tb:hover{border-color:#7c86c4}.tb.ghost{border-color:transparent;background:transparent;color:var(--dim)}.tb.ghost:hover{color:var(--hi)}
+/* Light theme (Settings > Dark mode off) */
+.light{--panel:#ffffff;--line:#e2e4ee;--fg:#1d2033;--soft:#2a2e45;--dim:#5d6380;--mute:#8b90a8;--hi:#10121f;--k:#7c3aed;--n:#c2410c;--x:#be123c;--p:#1d4ed8;--q:#15803d;background:#fff}
+.light .grp,.light .btn,.light .tb{background:#f4f5f9}
+.light .seg[aria-pressed=true]{background:#dfe3f5}
+.light .ln:hover{background:#f3f4fa}.light .ln.hl{background:#eaedfb}
+.light .empty pre,.light .foot{background:#f7f8fb}
+.light .pop{background:#ffffff;border-color:#d8dbe8;box-shadow:0 12px 30px rgba(20,24,60,.15)}
+.light .toast{background:#eef1ff;border-color:#cfd6f5;box-shadow:0 10px 24px rgba(20,24,60,.12)}
+.light .tb{border-color:#c9cee4}.light .tb.ghost{background:transparent;border-color:transparent}
+.light .track{background:#c9cee4}.light .pu{color:#7a7f99}
+.light .btn[aria-pressed=false] svg path{stroke:#b3b8cc}
+.light .btn svg path[stroke="#d7dbee"]{stroke:#5d6380}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (max-width:760px){body{overflow:auto;height:auto}.win{height:auto}.body{flex-direction:column}.side{width:100%;min-height:560px}.page{overflow:visible}}
 </style>
@@ -150,6 +162,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--blue);outl
         <label>Indent guides <input type="checkbox" id="optGuides" checked></label>
         <label>Split long clauses <input type="checkbox" id="optSplit" checked></label>
         <label>Notify on new selection <input type="checkbox" id="optNotify" checked></label>
+        <label>Dark mode <input type="checkbox" id="optDark" checked></label>
         <span style="font:12px Inter,sans-serif;color:var(--dim)">Shortcut to open: Alt + Shift + C</span>
       </div>
       <div class="toast" id="toast" role="status"><span>Updated from your new selection</span><button class="tb" id="toastOff" title="Stop following new selections">Turn off</button><button class="tb ghost" id="toastQuiet" title="Keep following, but hide this message">Stop notifying</button></div>
@@ -188,7 +201,7 @@ const NEG = /^(not|never|no|none|nothing|nobody|neither|nor|without|\w+n['’]t)
 const NUMW = /^(one|two|three|four|five|six|seven|eight|nine|ten|hundred|thousand|million|billion|half)$/i;
 const ABBR = /\b(Dr|Mr|Mrs|Ms|St|Prof|Jr|Sr|vs|etc|e\.g|i\.e)\.$/;
 
-const state = { w: 52, colors: true, pct: 100, follow: true, notify: true, nums: true, guides: true, split: true, text: "", folded: new Set() };
+const state = { w: 52, colors: true, pct: 100, follow: true, notify: true, dark: true, nums: true, guides: true, split: true, text: "", folded: new Set() };
 try { Object.assign(state, JSON.parse(localStorage.getItem("codeshape") || "{}"), { text: "", folded: new Set() }); } catch (e) {}
 const save = () => { try { const { text, folded, ...p } = state; localStorage.setItem("codeshape", JSON.stringify(p)); } catch (e) {} };
 
@@ -271,7 +284,8 @@ function apply() {
   $("smaller").disabled = state.pct <= 70; $("larger").disabled = state.pct >= 200;
   $("follow").setAttribute("aria-checked", String(state.follow));
   $("followLabel").textContent = state.follow ? "Follows your selection" : "Paused: keeps this text";
-  $("optNums").checked = state.nums; $("optGuides").checked = state.guides; $("optSplit").checked = state.split; $("optNotify").checked = state.notify;
+  $("optNums").checked = state.nums; $("optGuides").checked = state.guides; $("optSplit").checked = state.split; $("optNotify").checked = state.notify; $("optDark").checked = state.dark;
+  $("side").classList.toggle("light", !state.dark);
   document.querySelectorAll(".no").forEach((e) => (e.style.display = state.nums ? "" : "none"));
   save();
 }
@@ -326,6 +340,7 @@ $("side").addEventListener("keydown", (e) => { if (e.key === "Escape") closePops
 $("menu").addEventListener("click", () => closePops());
 $("optNums").onchange = (e) => { state.nums = e.target.checked; render(); apply(); };
 $("optGuides").onchange = (e) => { state.guides = e.target.checked; apply(); };
+$("optDark").onchange = (e) => { state.dark = e.target.checked; apply(); };
 $("optNotify").onchange = (e) => { state.notify = e.target.checked; apply(); };
 $("optSplit").onchange = (e) => { state.split = e.target.checked; render(); apply(); };
 function setPanel(open) { $("side").hidden = !open; $("ext").setAttribute("aria-pressed", String(open)); }
