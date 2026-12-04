@@ -21,8 +21,7 @@ It is for readers with ADHD who find long paragraphs hard to follow.
 - `manifest.json`: Manifest V3 config with a side panel. A content script runs on all pages so the panel can follow each new selection. Chrome shows this as "Read your data on all websites".
 - `content.js`: sends the page selection to the extension when it changes.
 - `background.js`: opens the side panel on icon click and keeps the last selection per tab.
-- `formatter.js`: pure functions that split prose into lines and tokens.
-- `panel.html`, `panel.css`, `panel.js`: the side panel UI.
+- `panel.html`, `panel.css`, `panel.js`: the side panel UI and the formatter. They use the same code as `prototype/index.html`.
 
 ## Design and prototype
 
