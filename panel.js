@@ -69,26 +69,28 @@ function render() {
     else if ((m = line.match(/^([•*\-–]|\d+[.)])\s+(.*)$/))) blocks.push({ type: "li", marker: /\d/.test(m[1]) ? m[1] : "•", text: m[2] });
     else blocks.push({ type: "p", text: line });
   }
-  let n = 0, html = "", sid = 0, prev = null;
+  let n = 0, html = "", sid = 0, prev = null, underH = false;
   const blank = () => { html += `<div class="ln"><span class="no">${++n}</span><span class="fd"></span></div>`; };
   for (const b of blocks) {
-    if (prev && !(prev.type === "li" && b.type === "li")) blank();
+    // List items sit under their heading as children: no blank line, no bullet, one indent.
+    const joined = prev && b.type === "li" && (prev.type === "li" || prev.type === "h");
+    if (prev && !joined) blank();
+    if (b.type === "h") underH = true; else if (b.type === "p") underH = false;
     prev = b;
     if (b.type === "h") {
-      html += `<div class="ln"><span class="no">${++n}</span><span class="fd"></span><span class="txt"><span class="pu"># </span><span class="hd">${esc(b.text)}</span></span></div>`;
+      html += `<div class="ln"><span class="no">${++n}</span><span class="fd"></span><span class="txt"><span class="hd">${esc(b.text)}</span></span></div>`;
       continue;
     }
-    const marker = b.type === "li" ? `<span class="bul">${esc(b.marker)}</span> ` : "";
+    const base = b.type === "li" && underH ? 1 : 0;
     sentences(b.text).forEach((s, si) => {
       const cl = clauses(s), id = sid++, folded = state.folded.has(id);
       cl.forEach((c, ci) => {
         if (folded && ci > 0) return;
-        const lead = marker && si === 0 && ci === 0;
         const prep = ci > 1 && /^(in|of|to|for|from|with|by|on|at)\b/i.test(c);
-        const ind = marker ? (lead ? 0 : 1 + (prep ? 1 : 0)) : (ci === 0 ? 0 : (prep ? 2 : 1));
+        const ind = base + (ci === 0 ? 0 : (prep ? 2 : 1));
         const fold = ci === 0 && cl.length > 1 ? `<button class="fd" data-s="${id}" aria-expanded="${!folded}" aria-label="${folded ? "Show" : "Hide"} the rest of this sentence"><span>⌄</span></button>` : `<span class="fd"></span>`;
         const toks = tokens(c, ci === 0).map((k) => k.c ? `<span class="${k.c}">${esc(k.t)}</span>` : esc(k.t)).join("");
-        html += `<div class="ln" data-s="${id}"><span class="no">${++n}</span>${fold}${'<span class="ind"></span>'.repeat(ind)}<span class="txt">${lead ? marker : ""}${toks}${folded ? `<span class="fold">… ${cl.length - 1} more</span>` : ""}</span></div>`;
+        html += `<div class="ln" data-s="${id}"><span class="no">${++n}</span>${fold}${'<span class="ind"></span>'.repeat(ind)}<span class="txt">${toks}${folded ? `<span class="fold">… ${cl.length - 1} more</span>` : ""}</span></div>`;
       });
     });
   }
@@ -134,9 +136,23 @@ function showText(text, fromNewSelection) {
 }
 let tabId = null;
 const key = () => "sel:" + tabId;
-async function readLiveSelection(id) {
+async function readLiveSelection(id, body) {
   try {
-    const [res] = await chrome.scripting.executeScript({ target: { tabId: id }, func: (sel = getSelection()) => {
+    const [res] = await chrome.scripting.executeScript({ target: { tabId: id }, args: [!!body], func: (body) => {
+  const sel = getSelection();
+  if (body) {
+    // Find the main body: the element whose paragraphs hold the most text, widened to its <article>/<main>.
+    const score = new Map();
+    for (const p of document.querySelectorAll("p")) {
+      const t = p.textContent.trim().length; if (t < 40 || !p.parentElement) continue;
+      score.set(p.parentElement, (score.get(p.parentElement) || 0) + t);
+    }
+    let root = null, best = 0;
+    for (const [el, v] of score) if (v > best) { best = v; root = el; }
+    root = root ? (root.closest("article, main, [role=main]") || root) : (document.querySelector("article, main, [role=main]") || document.body);
+    const r = document.createRange(); r.selectNodeContents(root);
+    sel.removeAllRanges(); sel.addRange(r);
+  }
   if (!sel || !sel.rangeCount || sel.isCollapsed) return "";
   const BLOCK = /^(P|DIV|SECTION|ARTICLE|BLOCKQUOTE|PRE|TABLE|TR|UL|OL|FIGURE|FIGCAPTION|HEADER|FOOTER|MAIN|ASIDE|NAV|DL|DT|DD)$/;
   const walk = (node) => {
@@ -164,6 +180,18 @@ async function readLiveSelection(id) {
     return res && res.result;
   } catch (e) { return ""; } // chrome:// pages and the Web Store block scripts
 }
+// "Select all body text": select the page's main text, then show it, even when following is paused.
+async function selectBody() {
+  const [t] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (!t) return;
+  tabId = t.id;
+  const text = await readLiveSelection(t.id, true);
+  if (!text) return;
+  chrome.storage.session.set({ [key()]: text });
+  showText(text, false);
+}
+$("selAll").onclick = selectBody;
+$("selAllEmpty").onclick = selectBody;
 async function loadTab(id) {
   tabId = id;
   const live = await readLiveSelection(id);
