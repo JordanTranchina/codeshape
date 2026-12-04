@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>codeshape</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <div class="toolbar">
+    <div role="group" aria-label="Line width">
+      <button type="button" data-width="40">Narrow</button>
+      <button type="button" data-width="60" aria-pressed="true">Normal</button>
+      <button type="button" data-width="90">Wide</button>
+    </div>
+    <button type="button" id="colors" aria-pressed="true">Colors</button>
+    <button type="button" id="smaller" aria-label="Smaller text">A−</button>
+    <button type="button" id="larger" aria-label="Larger text">A+</button>
+  </div>
+  <main id="out" tabindex="0"></main>
+  <section id="empty" hidden>
+    <h1>Select text on the page first</h1>
+    <ol>
+      <li>Highlight a paragraph with your mouse.</li>
+      <li>This panel shows it as code at once.</li>
+      <li>Select new text any time. The panel follows.</li>
+    </ol>
+  </section>
+  <div id="legend" role="dialog" aria-label="What the colors mean" hidden>
+    <strong>What the colors mean</strong>
+    <span><span class="k">and / so / but</span> connectors</span>
+    <span><span class="x">not / never</span> flips the meaning</span>
+    <span><span class="n">three / 2025</span> numbers</span>
+    <span><span class="p">Names</span> people and places</span>
+    <span><span class="q">"quotes"</span> quoted words</span>
+  </div>
+  <footer>
+    <button type="button" id="follow" role="switch" aria-checked="true"><span class="track" aria-hidden="true"></span><span id="followLabel">Follows your selection</span></button>
+    <span class="grow"></span>
+    <span id="stats"></span>
+    <button type="button" id="info" aria-label="What the colors mean" aria-expanded="false">i</button>
+  </footer>
+  <script src="formatter.js"></script>
+  <script src="panel.js"></script>
+</body>
+</html>
