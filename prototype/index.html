@@ -81,8 +81,11 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--blue);outl
 .pop .k{color:var(--k)}.pop .x{color:var(--x)}.pop .n{color:var(--n)}.pop .p{color:var(--p)}.pop .q{color:var(--q)}
 .pop label{display:flex;align-items:center;justify-content:space-between;font:13px Inter,sans-serif;color:var(--soft);min-height:32px}
 .pop input{width:18px;height:18px;accent-color:var(--blue)}
-.toast{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);background:#2e3350;color:var(--hi);font-size:12px;padding:6px 12px;border-radius:14px;opacity:0;transition:opacity .2s;pointer-events:none}
-.toast.on{opacity:1}
+.toast{position:absolute;left:12px;right:12px;bottom:56px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#2e3350;border:1px solid #3a3f5c;color:var(--hi);font-size:12px;padding:6px 6px 6px 12px;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.35);opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none;z-index:3}
+.toast.on{opacity:1;transform:none;pointer-events:auto}
+.toast span{flex:1;min-width:120px}
+.tb{height:30px;padding:0 10px;border-radius:6px;border:1px solid #4a5075;background:#1f2233;color:var(--hi);font-size:12px;font-weight:500}
+.tb:hover{border-color:#7c86c4}.tb.ghost{border-color:transparent;background:transparent;color:var(--dim)}.tb.ghost:hover{color:var(--hi)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (max-width:760px){body{overflow:auto;height:auto}.win{height:auto}.body{flex-direction:column}.side{width:100%;min-height:560px}.page{overflow:visible}}
 </style>
@@ -146,9 +149,10 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--blue);outl
         <label>Line numbers <input type="checkbox" id="optNums" checked></label>
         <label>Indent guides <input type="checkbox" id="optGuides" checked></label>
         <label>Split long clauses <input type="checkbox" id="optSplit" checked></label>
+        <label>Notify on new selection <input type="checkbox" id="optNotify" checked></label>
         <span style="font:12px Inter,sans-serif;color:var(--dim)">Shortcut to open: Alt + Shift + C</span>
       </div>
-      <div class="toast" id="toast">Updated from your new selection</div>
+      <div class="toast" id="toast" role="status"><span>Updated from your new selection</span><button class="tb" id="toastOff" title="Stop following new selections">Turn off</button><button class="tb ghost" id="toastQuiet" title="Keep following, but hide this message">Stop notifying</button></div>
       <div class="code" id="code" tabindex="0" aria-label="Selected text formatted as code" hidden></div>
       <div class="empty" id="empty">
         <pre>1  // waiting for a selection</pre>
@@ -184,7 +188,7 @@ const NEG = /^(not|never|no|none|nothing|nobody|neither|nor|without|\w+n['’]t)
 const NUMW = /^(one|two|three|four|five|six|seven|eight|nine|ten|hundred|thousand|million|billion|half)$/i;
 const ABBR = /\b(Dr|Mr|Mrs|Ms|St|Prof|Jr|Sr|vs|etc|e\.g|i\.e)\.$/;
 
-const state = { w: 52, colors: true, pct: 100, follow: true, nums: true, guides: true, split: true, text: "", folded: new Set() };
+const state = { w: 52, colors: true, pct: 100, follow: true, notify: true, nums: true, guides: true, split: true, text: "", folded: new Set() };
 try { Object.assign(state, JSON.parse(localStorage.getItem("codeshape") || "{}"), { text: "", folded: new Set() }); } catch (e) {}
 const save = () => { try { const { text, folded, ...p } = state; localStorage.setItem("codeshape", JSON.stringify(p)); } catch (e) {} };
 
@@ -267,12 +271,20 @@ function apply() {
   $("smaller").disabled = state.pct <= 70; $("larger").disabled = state.pct >= 200;
   $("follow").setAttribute("aria-checked", String(state.follow));
   $("followLabel").textContent = state.follow ? "Follows your selection" : "Paused: keeps this text";
-  $("optNums").checked = state.nums; $("optGuides").checked = state.guides; $("optSplit").checked = state.split;
+  $("optNums").checked = state.nums; $("optGuides").checked = state.guides; $("optSplit").checked = state.split; $("optNotify").checked = state.notify;
   document.querySelectorAll(".no").forEach((e) => (e.style.display = state.nums ? "" : "none"));
   save();
 }
 let toastT = 0;
-function toast() { const t = $("toast"); t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 1400); }
+const hideToast = () => $("toast").classList.remove("on");
+function toast() {
+  if (!state.notify) return;
+  $("toast").classList.add("on"); clearTimeout(toastT); toastT = setTimeout(hideToast, 4000);
+}
+$("toast").addEventListener("mouseenter", () => clearTimeout(toastT));
+$("toast").addEventListener("mouseleave", () => { toastT = setTimeout(hideToast, 1500); });
+$("toastOff").onclick = () => { state.follow = false; hideToast(); apply(); };
+$("toastQuiet").onclick = () => { state.notify = false; hideToast(); apply(); };
 
 let selT = 0;
 document.addEventListener("selectionchange", () => {
@@ -314,6 +326,7 @@ $("side").addEventListener("keydown", (e) => { if (e.key === "Escape") closePops
 $("menu").addEventListener("click", () => closePops());
 $("optNums").onchange = (e) => { state.nums = e.target.checked; render(); apply(); };
 $("optGuides").onchange = (e) => { state.guides = e.target.checked; apply(); };
+$("optNotify").onchange = (e) => { state.notify = e.target.checked; apply(); };
 $("optSplit").onchange = (e) => { state.split = e.target.checked; render(); apply(); };
 function setPanel(open) { $("side").hidden = !open; $("ext").setAttribute("aria-pressed", String(open)); }
 $("close").onclick = () => setPanel(false);
