@@ -59,21 +59,39 @@ function render() {
   const code = $("code"), has = !!state.text.trim();
   code.hidden = !has; $("empty").hidden = has;
   if (!has) { $("time").textContent = ""; return; }
-  const paras = state.text.split(/\n\s*\n/).map((p) => sentences(p)).filter((p) => p.length);
-  let n = 0, html = "", sid = 0;
-  paras.forEach((ss, pi) => {
-    if (pi > 0) html += `<div class="ln"><span class="no">${++n}</span><span class="fd"></span></div>`;
-    ss.forEach((s) => {
+  // Blocks: "# heading", "• item" / "1. item", or a paragraph. A blank line splits paragraphs.
+  const blocks = [];
+  for (const raw of state.text.split("\n")) {
+    const line = raw.trim();
+    if (!line) continue;
+    let m;
+    if ((m = line.match(/^#\s+(.*)$/))) blocks.push({ type: "h", text: m[1] });
+    else if ((m = line.match(/^([•*\-–]|\d+[.)])\s+(.*)$/))) blocks.push({ type: "li", marker: /\d/.test(m[1]) ? m[1] : "•", text: m[2] });
+    else blocks.push({ type: "p", text: line });
+  }
+  let n = 0, html = "", sid = 0, prev = null;
+  const blank = () => { html += `<div class="ln"><span class="no">${++n}</span><span class="fd"></span></div>`; };
+  for (const b of blocks) {
+    if (prev && !(prev.type === "li" && b.type === "li")) blank();
+    prev = b;
+    if (b.type === "h") {
+      html += `<div class="ln"><span class="no">${++n}</span><span class="fd"></span><span class="txt"><span class="pu"># </span><span class="hd">${esc(b.text)}</span></span></div>`;
+      continue;
+    }
+    const marker = b.type === "li" ? `<span class="bul">${esc(b.marker)}</span> ` : "";
+    sentences(b.text).forEach((s, si) => {
       const cl = clauses(s), id = sid++, folded = state.folded.has(id);
       cl.forEach((c, ci) => {
         if (folded && ci > 0) return;
-        const ind = ci === 0 ? 0 : (ci > 1 && /^(in|of|to|for|from|with|by|on|at)\b/i.test(c) ? 2 : 1);
+        const lead = marker && si === 0 && ci === 0;
+        const prep = ci > 1 && /^(in|of|to|for|from|with|by|on|at)\b/i.test(c);
+        const ind = marker ? (lead ? 0 : 1 + (prep ? 1 : 0)) : (ci === 0 ? 0 : (prep ? 2 : 1));
         const fold = ci === 0 && cl.length > 1 ? `<button class="fd" data-s="${id}" aria-expanded="${!folded}" aria-label="${folded ? "Show" : "Hide"} the rest of this sentence"><span>⌄</span></button>` : `<span class="fd"></span>`;
         const toks = tokens(c, ci === 0).map((k) => k.c ? `<span class="${k.c}">${esc(k.t)}</span>` : esc(k.t)).join("");
-        html += `<div class="ln" data-s="${id}"><span class="no">${++n}</span>${fold}${'<span class="ind"></span>'.repeat(ind)}<span class="txt">${toks}${folded ? `<span class="fold">… ${cl.length - 1} more</span>` : ""}</span></div>`;
+        html += `<div class="ln" data-s="${id}"><span class="no">${++n}</span>${fold}${'<span class="ind"></span>'.repeat(ind)}<span class="txt">${lead ? marker : ""}${toks}${folded ? `<span class="fold">… ${cl.length - 1} more</span>` : ""}</span></div>`;
       });
     });
-  });
+  }
   code.innerHTML = html;
   const words = state.text.trim().split(/\s+/).length, m = Math.round(words / 230);
   $("time").textContent = "Reading time: " + (m < 1 ? "<1 min" : m === 1 ? "1 min" : m + " mins");
@@ -118,7 +136,31 @@ let tabId = null;
 const key = () => "sel:" + tabId;
 async function readLiveSelection(id) {
   try {
-    const [res] = await chrome.scripting.executeScript({ target: { tabId: id }, func: () => String(getSelection() || "").trim() });
+    const [res] = await chrome.scripting.executeScript({ target: { tabId: id }, func: (sel = getSelection()) => {
+  if (!sel || !sel.rangeCount || sel.isCollapsed) return "";
+  const BLOCK = /^(P|DIV|SECTION|ARTICLE|BLOCKQUOTE|PRE|TABLE|TR|UL|OL|FIGURE|FIGCAPTION|HEADER|FOOTER|MAIN|ASIDE|NAV|DL|DT|DD)$/;
+  const walk = (node) => {
+    if (node.nodeType === 3) return node.nodeValue.replace(/\s+/g, " ");
+    if (node.nodeType !== 1 && node.nodeType !== 11) return "";
+    const tag = node.nodeName;
+    if (/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|SVG)$/.test(tag)) return "";
+    let inner = "";
+    for (const c of node.childNodes) inner += walk(c);
+    if (tag === "BR") return "\n";
+    if (/^H[1-6]$/.test(tag)) return "\n\n# " + inner.trim() + "\n\n";
+    if (tag === "LI") {
+      const ol = node.parentNode && node.parentNode.nodeName === "OL";
+      const i = ol ? [...node.parentNode.children].indexOf(node) + 1 : 0;
+      return "\n" + (ol ? i + ". " : "• ") + inner.trim() + "\n";
+    }
+    if (BLOCK.test(tag)) return "\n\n" + inner + "\n\n";
+    return inner;
+  };
+  let out = "";
+  for (let i = 0; i < sel.rangeCount; i++) out += walk(sel.getRangeAt(i).cloneContents());
+  out = out.replace(/[ \t]*\n[ \t]*/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  return out || String(sel).trim();
+} });
     return res && res.result;
   } catch (e) { return ""; } // chrome:// pages and the Web Store block scripts
 }
