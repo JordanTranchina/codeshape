@@ -6,7 +6,7 @@
 
 1. Go to the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole) and sign in with your Google account.
 2. Pay the one-time **$5 USD** developer registration fee and verify your contact email on the **Account** tab.
-3. Click **New Item** and upload the latest `codeshape-*.zip` from [GitHub Releases](https://github.com/JordanTranchina/codeshape/releases/latest) (it already excludes `docs/`, `test/`, `prototype/`, `.git/`, and `CHROMEWEBSTORE.md`).
+3. Click **New Item** and upload the latest `codeshape-v*.zip` from [GitHub Releases](https://github.com/JordanTranchina/codeshape/releases/latest) (it already excludes `docs/`, `test/`, `prototype/`, `.git/`, and `CHROMEWEBSTORE.md`).
 4. Copy and paste the fields below into **Store listing**, **Privacy**, and **Distribution**, upload the 128×128 icon and screenshots, and click **Submit for review**.
 
 ---
@@ -120,4 +120,4 @@ English
 
 | Version | Date | Changes | Status |
 | --- | --- | --- | --- |
-| 0.1.2 | 2026-12-04 | Added extension logo/icons, auto-release packaging, and Chrome Web Store listing metadata. | Draft |
+| 1.0 | 2026-12-04 | Added extension logo/icons, auto-release packaging, and Chrome Web Store listing metadata. | Draft |
