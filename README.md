@@ -3,6 +3,8 @@
 codeshape is a Chrome extension. It shows the text that you select on a web page as if it were formatted code.
 It is for readers with ADHD, who can find long paragraphs hard to follow.
 
+The idea and the look come from [codeshape](https://codeshape.vercel.app/) by Josh Oynick ([@oynickj](https://x.com/oynickj)). This extension brings it to any web page. See [Thanks](#thanks).
+
 codeshape is free for all to use, under the [MIT License](LICENSE). If it helps you, you can buy me a coffee:
 
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/jordantranchina)
@@ -119,6 +121,16 @@ It opens `test/sample.html`, clicks Select all body text, selects a heading and 
 
 - Design canvas: https://claude.ai/artifact/V4pWSe4pK5v5J7uY6zWS9a
 - Clickable prototype: https://claude.ai/artifact/YCeUDYXrWSNXcbq278BMTL
+
+## Thanks
+
+A big thank you to **Josh Oynick** ([@oynickj](https://x.com/oynickj)). Josh made the original [codeshape](https://codeshape.vercel.app/) web app, where you paste in text and read it in code format. This extension is built on that idea and that look. Josh's post: [x.com/oynickj/status/2128269100728074352](https://x.com/oynickj/status/2128269100728074352)
+
+> "paste in blocks of text, read in code format"
+
+Thank you also to **Nate McGrady** ([@natemcgrady](https://x.com/natemcgrady)). Nate's post, which Josh's post quotes, said that reading large paragraphs is hard with ADHD, but reading hundreds of lines of code is easy. That started the idea.
+
+The Settings menu in the extension also credits Josh, with a link to the post.
 
 ## Support
 
