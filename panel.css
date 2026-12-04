@@ -75,6 +75,9 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--blue);outl
 .primary{align-self:flex-start;margin:4px 0 12px;padding:8px 14px;border:0;border-radius:8px;background:#c4a7ff;color:#1b1530;font:600 13px Inter,sans-serif;cursor:pointer}
 .primary:hover{background:#d4bdff}
 .primary:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.coffee{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px;padding:8px 12px;border-radius:8px;background:#ffdd00;color:#1b1530;font:600 13px Inter,sans-serif;text-decoration:none}
+.coffee:hover{background:#ffe740}
+.coffee:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 /* Narrow side panels (default Chrome width is about 360px): keep the one-row toolbar from clipping. */
 @media (max-width: 420px) {
   .tools{gap:4px;padding:8px}

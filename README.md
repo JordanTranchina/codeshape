@@ -3,6 +3,10 @@
 codeshape is a Chrome extension. It shows the text that you select on a web page as if it were formatted code.
 It is for readers with ADHD, who can find long paragraphs hard to follow.
 
+codeshape is free for all to use, under the [MIT License](LICENSE). If it helps you, you can buy me a coffee:
+
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/REPLACE-WITH-YOUR-USERNAME)
+
 ![codeshape demo: select text on a page and the side panel shows it as code](docs/demo.gif)
 
 [Watch the demo as a video (MP4)](docs/demo.mp4)
@@ -115,3 +119,15 @@ It opens `test/sample.html`, clicks Select all body text, selects a heading and 
 
 - Design canvas: https://claude.ai/artifact/V4pWSe4pK5v5J7uY6zWS9a
 - Clickable prototype: https://claude.ai/artifact/YCeUDYXrWSNXcbq278BMTL
+
+## Support
+
+codeshape is free. If it helps you, you can support it here:
+
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/REPLACE-WITH-YOUR-USERNAME)
+
+The same link is at the bottom of the Settings (gear) menu in the extension.
+
+## License
+
+[MIT](LICENSE). Copyright (c) 2026 Jordan Tranchina. You can use, change and share codeshape for free.
