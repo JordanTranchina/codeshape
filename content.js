@@ -8,6 +8,12 @@
   const onChange = () => {
     clearTimeout(timer);
     timer = setTimeout(() => {
+      // After the extension is reloaded, an old copy of this script stays in
+      // open pages, and chrome.runtime is gone. Stop that copy quietly.
+      if (!globalThis.chrome || !chrome.runtime || !chrome.runtime.id) {
+        document.removeEventListener("selectionchange", onChange);
+        return;
+      }
       const text = String(window.getSelection() || "").trim();
       if (!text || text === last) return; // keep the last text when the user clicks away
       last = text;
