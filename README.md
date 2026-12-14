@@ -9,12 +9,16 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/JordanTranchina/codeshape/releases/latest">Download latest release</a> ·
+  <a href="https://chromewebstore.google.com/detail/codeshape/poneoeppapjjpkkbclgcjbccldgkddhf">Chrome Web Store</a> ·
+  <a href="https://github.com/JordanTranchina/codeshape/releases/latest">GitHub Releases</a> ·
   <a href="docs/DETAILS.md">Controls &amp; architecture</a> ·
   <a href="PRIVACY.md">Privacy</a>
 </p>
 
 <p align="center">
+  <a href="https://chromewebstore.google.com/detail/codeshape/poneoeppapjjpkkbclgcjbccldgkddhf">
+    <img src="https://img.shields.io/badge/Chrome%20Web%20Store-Install-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Install from Chrome Web Store">
+  </a>
   <a href="https://buymeacoffee.com/jordantranchina">
     <img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy me a coffee">
   </a>
@@ -47,10 +51,11 @@
 
 ## Install
 
+**Chrome Web Store (recommended):** Install directly from the [Chrome Web Store](https://chromewebstore.google.com/detail/codeshape/poneoeppapjjpkkbclgcjbccldgkddhf) (works in Chrome, Dia, Edge, Brave, and Arc). Then click the codeshape icon in your toolbar (or press **Alt+Shift+C**) and select text on any page.
+
+**Manual / developer mode:**
 1. Download the latest ZIP from [GitHub Releases](https://github.com/JordanTranchina/codeshape/releases/latest) and unzip it (or clone this repo).
-2. Open `chrome://extensions` (also works in Dia, Edge, Brave, and Arc).
-3. Turn on **Developer mode**, click **Load unpacked**, and pick the unzipped folder.
-4. Click the codeshape icon in your toolbar (or press **Alt+Shift+C**) and select text on any page.
+2. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and pick the unzipped folder.
 
 See [docs/DETAILS.md](docs/DETAILS.md) for controls, permissions, architecture, and running tests.
 

@@ -1,6 +1,8 @@
 # Chrome Web Store Listing — codeshape
 
-> Last Updated: 2026-12-04
+> Last Updated: 2026-12-14
+> Store URL: https://chromewebstore.google.com/detail/codeshape/poneoeppapjjpkkbclgcjbccldgkddhf
+> Extension ID: `poneoeppapjjpkkbclgcjbccldgkddhf`
 
 ## First-Time Publishing Steps (Chrome Developer Account)
 
@@ -120,4 +122,4 @@ English
 
 | Version | Date | Changes | Status |
 | --- | --- | --- | --- |
-| 1.0 | 2026-12-04 | Added extension logo/icons, auto-release packaging, and Chrome Web Store listing metadata. | Draft |
+| 1.0 | 2026-12-04 | Added extension logo/icons, auto-release packaging, and Chrome Web Store listing metadata. | Published |
